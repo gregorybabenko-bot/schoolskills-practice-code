@@ -39,7 +39,7 @@ test_04_create_script_is_rerunnable (tests.test_case04_sql.TestSchoolSkillsDB.te
 Повторный запуск schoolskills_create.sql не падает и не дублирует данные. ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 0.717s
+Ran 37 tests in 0.770s
 
 OK
 == FPC: CourseView.pas (кейс 4) ==
