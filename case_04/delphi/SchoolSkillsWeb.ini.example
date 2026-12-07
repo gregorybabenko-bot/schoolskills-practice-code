@@ -1,0 +1,11 @@
+;  Скопировать как SchoolSkillsWeb.ini в папку с SchoolSkillsWeb.dll (например, C:\inetpub\SchoolSkills).
+;  Пароли в файле не хранятся: Windows-аутентификация от имени пула приложений IIS.
+[Database]
+;  Экземпляр по умолчанию (MSSQLSERVER) по TCP/IP 127.0.0.1:1433 — конфигурация, проверенная 07.12.2026:
+ConnectionString=Provider=SQLOLEDB.1;Integrated Security=SSPI;Persist Security Info=False;Initial Catalog=SchoolSkills;Data Source=127.0.0.1,1433;Network Library=DBMSSOCN;
+;  Именованный экземпляр SQL Server Express:
+; ConnectionString=Provider=SQLOLEDB.1;Integrated Security=SSPI;Persist Security Info=False;Initial Catalog=SchoolSkills;Data Source=localhost\SQLEXPRESS
+[Log]
+;  Локальный журнал технических ошибок (посетителю сайта не показывается; в GitHub не публикуется).
+;  Пустое значение — журнал не ведётся. Пулу приложений нужно право записи в эту папку.
+ErrorFile=C:\SchoolSkills\logs\error.txt
