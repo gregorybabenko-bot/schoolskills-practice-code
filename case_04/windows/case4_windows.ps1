@@ -228,12 +228,15 @@ if (Want 'Deploy') {
 
 # ---------------------------------------------------------------- функциональные тесты
 function Get-Page {
-    try { return Invoke-WebRequest -UseBasicParsing -Uri $Url -TimeoutSec 60 }
-    catch [System.Net.WebException] {
-        $resp = $_.Exception.Response
-        if (-not $resp) { throw }
-        $reader = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
-        return [pscustomobject]@{ StatusCode = [int]$resp.StatusCode; Content = $reader.ReadToEnd(); Headers = @{ 'Content-Type' = $resp.ContentType } }
+    $tempFile = [IO.Path]::GetTempFileName()
+    try {
+        $meta = & curl.exe --silent --show-error --max-time 60 --output $tempFile --write-out '%{http_code}|%{content_type}' $Url
+        if ($LASTEXITCODE -ne 0) { throw "curl.exe failed: exit code $LASTEXITCODE" }
+        $parts = ([string]$meta) -split '\|', 2
+        if ($parts.Count -ne 2 -or $parts[0] -notmatch '^\d{3}$') { throw "Invalid HTTP metadata: $meta" }
+        return [pscustomobject]@{ StatusCode = [int]$parts[0]; Content = [IO.File]::ReadAllText($tempFile, [Text.Encoding]::UTF8); Headers = @{ 'Content-Type' = $parts[1] } }
+    } finally {
+        Remove-Item -LiteralPath $tempFile -Force -ErrorAction SilentlyContinue
     }
 }
 if (Want 'Test') {
