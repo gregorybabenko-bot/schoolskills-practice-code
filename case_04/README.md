@@ -55,5 +55,5 @@
 | Развёртывание на IIS, подключение ADO (SQLOLEDB) по TCP/IP 127.0.0.1:1433, вывод 3 курсов в браузере, кириллица | Windows, 07.12.2026 (данные обучающегося) | PASS |
 | Страница ошибки и журнал ошибок при недоступной БД | Windows, 07.12.2026: получено `[DBNETLIB][ConnectionOpen (Connect()).]`, причина устранена | PASS |
 | Компиляция в Delphi 10.2 | Delphi 10.2 не использовалась | NOT RUN |
-| Окончательная редакция `WebModuleUnit.pas` (журнал через `[Log] ErrorFile`) | Free Pascal — синтаксис PASS; в Delphi 13 пересобрать | ожидает пересборки |
-| Скрипт `windows/case4_windows.ps1` | на Windows не запускался | NOT RUN |
+| Окончательная редакция `WebModuleUnit.pas` (журнал через `[Log] ErrorFile`) | Windows, 07.12.2026: Delphi 13 — 0 ошибок / 0 предупреждений / 0 подсказок; DLL в IIS; HTTP 200; 3 курса; TCP/IP | PASS |
+| Скрипт `windows/case4_windows.ps1` (ENV-1…ENV-5, FT-1…FT-9) | Windows 11 Pro, 07.12.2026 21:18:26, запуск через `-Command` | 14/14 PASS |

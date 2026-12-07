@@ -12,12 +12,14 @@
 |---|---|
 | Среда разработки | Delphi 13 Community Edition (в задании указана Delphi 10.2; сборка в 10.2 не проверялась) |
 | Проект | `case_04\delphi\SchoolSkillsWeb.dproj`, конфигурация Debug, платформа Windows 32-bit |
-| Результат сборки | Success; ошибок 0, предупреждений 0, подсказок 0; 185 строк |
+| Результат сборки | окончательная редакция (журнал ошибок через ini): Success; ошибок 0, предупреждений 0, подсказок 0; 153 строки; установлена в IIS |
 | DLL | `case_04\delphi\SchoolSkillsWeb.dll` (выходная папка проекта — сама папка `delphi`) |
 | IIS | сайт `Default Web Site`, приложение `/SchoolSkills`, пул `SchoolSkillsPool` (без CLR, 32-bit, ApplicationPoolIdentity), папка `C:\inetpub\SchoolSkills` |
 | Адрес | `http://localhost/SchoolSkills/SchoolSkillsWeb.dll` |
-| SQL Server | экземпляр по умолчанию `MSSQLSERVER`, TCP/IP включён, `127.0.0.1:1433`, Windows-аутентификация |
+| SQL Server | версия 17.0.1000.7, экземпляр по умолчанию `MSSQLSERVER`, TCP/IP включён, `127.0.0.1:1433`, Windows-аутентификация |
 | Права в БД | `IIS APPPOOL\SchoolSkillsPool` — только `SELECT` на `dbo.Courses` |
+| ОС | Windows 11 Pro |
+| Итоговая проверка | 07.12.2026 21:18:26, `case4_windows.ps1 -Steps Check,Test`: ENV-1…ENV-5 и FT-1…FT-9 — 14/14 PASS |
 | ini | `C:\inetpub\SchoolSkills\SchoolSkillsWeb.ini` — как в `delphi\SchoolSkillsWeb.ini.example` |
 
 ### Включение TCP/IP для экземпляра MSSQLSERVER
@@ -47,7 +49,7 @@ New-Item -ItemType Directory -Force C:\SchoolSkills\logs | Out-Null; icacls C:\S
 | HTTP-статус | `(Invoke-WebRequest -UseBasicParsing http://localhost/SchoolSkills/SchoolSkillsWeb.dll).StatusCode` | `200` |
 | Количество курсов | `sqlcmd -S tcp:127.0.0.1,1433 -E -C -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM SchoolSkills.dbo.Courses"` | `3` |
 | Работа TCP/IP | `sqlcmd -S tcp:127.0.0.1,1433 -E -C -h -1 -W -Q "SET NOCOUNT ON; SELECT net_transport, local_tcp_port FROM sys.dm_exec_connections WHERE session_id = @@SPID"` | `TCP 1433` |
-| Журнал case4_windows_log.txt (реальные тесты FT-1…FT-9) | `powershell -ExecutionPolicy Bypass -File .\case_04\windows\case4_windows.ps1 -Steps Check,Test` | итог «Все выполненные проверки: PASS» |
+| Журнал case4_windows_log.txt (реальные тесты FT-1…FT-9) | `powershell -ExecutionPolicy Bypass -Command "& '.\case_04\windows\case4_windows.ps1' -Steps Check,Test"` | итог «Все выполненные проверки: PASS» |
 | Файлы, которые нельзя публиковать | `Get-ChildItem -Recurse -File \| Where-Object { $_.Extension -in '.ini','.dll','.exe','.dcu','.log','.identcache' -or $_.Name -in 'error.txt','case4_windows_log.txt' } \| Select-Object -ExpandProperty FullName` | пусто (`.ini.example` допускается) |
 | Персональные данные и пароли в тексте | `Get-ChildItem -Recurse -File -Exclude *.res,*.png \| Select-String -Pattern '(?<!\d)\d{12}(?!\d)','(?<!\d)\d{15}(?!\d)','Password=[^<;\s]+;',"PASSWORD\s*=\s*N'[^<{]" \| Select-Object Path,LineNumber,Line` | пусто (ищет 12- и 15-значные номера — ИНН, ОГРНИП — и пароли) |
 
@@ -56,6 +58,10 @@ New-Item -ItemType Directory -Force C:\SchoolSkills\logs | Out-Null; icacls C:\S
 
 ## Быстрый путь: скрипт `windows\case4_windows.ps1`
 
+Для теста FT-8 (страница ошибки с кодом 500) в IIS обязательно `existingResponse = PassThrough` (шаг 4.8).
+В PowerShell 5.1 скрипт запускается через `-Command "& '…'"`: при запуске через `-File` список этапов
+`Check,Test` передаётся одной строкой и отклоняется проверкой параметра `-Steps`.
+
 Скрипт выполняет шаги 1–6 автоматически и записывает журнал с результатами PASS/FAIL/BLOCKED.
 
 1. Распакуйте архив в `C:\SchoolSkills\` (путь к проекту — `C:\SchoolSkills\practice_01_schoolskills`).
@@ -63,18 +69,18 @@ New-Item -ItemType Directory -Force C:\SchoolSkills\logs | Out-Null; icacls C:\S
 3. Только проверка установленного ПО (ничего не меняет):
    ```powershell
    cd C:\SchoolSkills\practice_01_schoolskills
-   powershell -ExecutionPolicy Bypass -File .\case_04\windows\case4_windows.ps1 -Steps Check
+   powershell -ExecutionPolicy Bypass -Command "& '.\case_04\windows\case4_windows.ps1' -Steps Check"
    ```
    В журнале будут: версия Delphi и путь к `dcc32.exe`, экземпляр SQL Server, наличие `sqlcmd`,
    OLE DB-провайдер, состояние компонентов IIS.
 4. Полный прогон — сборка, БД, IIS, тесты:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\case_04\windows\case4_windows.ps1
+   powershell -ExecutionPolicy Bypass -Command "& '.\case_04\windows\case4_windows.ps1'"
    ```
 5. **Delphi Community Edition не содержит компилятора командной строки** (`dcc32.exe`).
    Тогда соберите DLL в IDE (раздел 3), а остальное выполните скриптом:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\case_04\windows\case4_windows.ps1 -Steps Db,Deploy,Test -DllPath C:\SchoolSkills\build\Win32\Release\SchoolSkillsWeb.dll
+   powershell -ExecutionPolicy Bypass -Command "& '.\case_04\windows\case4_windows.ps1' -Steps Db,Deploy,Test -DllPath C:\SchoolSkills\practice_01_schoolskills\case_04\delphi\SchoolSkillsWeb.dll"
    ```
    Если `sqlcmd` не установлен, выполните скрипты из `case_04\sql` в SSMS (разделы 1 и 5).
 6. Пришлите файл `case_04\windows\case4_windows_log.txt` — по нему заполняется таблица тестирования в отчёте.
@@ -248,20 +254,9 @@ Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location 'Defaul
 
 ## 8. Скриншоты в отчёт
 
-Рисунок 1 (сборка в Delphi 13 Community Edition) уже вставлен в отчёт. Для остальных в ячейке
-«Кейс-задача № 4» оставлены места, выделенные жёлтым, с готовыми подписями:
-
-| Рисунок | Что должно быть видно |
-|---|---|
-| 2 | SSMS: результат `SELECT * FROM SchoolSkills.dbo.Courses` — 3 строки |
-| 3 | Диспетчер IIS: приложение `SchoolSkills` в пуле `SchoolSkillsPool` (и/или «Ограничения ISAPI и CGI») |
-| 4 | Браузер: `http://localhost/SchoolSkills/SchoolSkillsWeb.dll` — таблица из 3 курсов, видна адресная строка |
-| 5 | Браузер: страница «Сервис временно недоступен» при недоступной базе данных |
-
-1. Щёлкните по жёлтому тексту «[Вставить рисунок N …]», удалите его, `Вставка → Рисунки`.
-2. Ширина рисунка — не больше 15 см (`Формат рисунка → Размер`).
-3. Подпись под рисунком уже стоит — не меняйте нумерацию.
-Эти же рисунки вставьте в `Приложение_Скриншоты_кейс_4.docx`.
+В отчёт (кейс-задача № 4, раздел 10) и в `10_Приложение_Скриншоты_кейс_4.docx` вставлены 6 рисунков,
+снятых 07.12.2026: сборка в Delphi 13, таблица Courses в SSMS, приложение в диспетчере IIS, каталог в браузере,
+страница ошибки (`response_error.html`), итог скрипта 14/14 PASS. Из снимков браузера удалена полоса вкладок.
 
 ## 9. Публикация кода на GitHub (без персональных данных)
 
